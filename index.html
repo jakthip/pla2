@@ -1,26 +1,12 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ชายเล็กปลาทูนึ่ง</title>
-
-    <!-- Favicon สำหรับ Desktop/Mobile -->
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-
-    <!-- Icon สำหรับ iOS -->
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-
-    <!-- Icon สำหรับ Android/Chrome -->
-    <link rel="manifest" href="site.webmanifest">
-
-    <!-- Theme color สำหรับมือถือ -->
-    <meta name="theme-color" content="#ff6600">
-</head>
-<body>
-    <iframe style="width: 100%; height: 100vh;" scrolling="yes"
-        src= "https://script.google.com/macros/s/AKfycbxs66Z0yf_72-l_P6BXH1DuIpM8Z1w1aiFspqmp1ftPkZW6IusfYUjfOWHnEADCnait/exec"
-        frameborder="0"></iframe>
-</body>
-</html>
+<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2d6a4f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>ชายเล็กปลาทูนึ่ง</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#eef2ee}iframe{display:block;border:0;width:100%;height:100dvh}</style></head><body><iframe id="app" title="ชายเล็กปลาทูนึ่ง" allow="clipboard-read; clipboard-write" src="https://script.google.com/macros/s/AKfycbxs66Z0yf_72-l_P6BXH1DuIpM8Z1w1aiFspqmp1ftPkZW6IusfYUjfOWHnEADCnait/exec"></iframe><script>
+const WORKER='https://chalek-push-worker.jakthip-tha.workers.dev';
+function b64(v){const p='='.repeat((4-v.length%4)%4),s=atob((v+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...s].map(c=>c.charCodeAt(0)));}
+async function reg(){await navigator.serviceWorker.register('./service-worker.js');return navigator.serviceWorker.ready;}
+async function current(){return (await reg()).pushManager.getSubscription();}
+async function status(){if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return {supported:false,enabled:false};const s=await current();return {supported:true,enabled:!!s,permission:Notification.permission};}
+async function enable(){const p=await Notification.requestPermission();if(p!=='granted')throw new Error('ไม่ได้รับอนุญาตแจ้งเตือน');const r=await reg(),cfg=await fetch(WORKER+'/api/config').then(x=>x.json());let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg.vapidPublicKey)});const out=await fetch(WORKER+'/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...s.toJSON(),deviceName:navigator.userAgent.slice(0,100),platform:navigator.platform||''})}).then(x=>x.json());if(!out.ok)throw new Error(out.error||'สมัครไม่สำเร็จ');return status();}
+async function disable(){const s=await current();if(s){await fetch(WORKER+'/api/unsubscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})});await s.unsubscribe();}return status();}
+async function test(){const s=await current();if(!s)throw new Error('กรุณาเปิดการแจ้งเตือนก่อน');const out=await fetch(WORKER+'/api/test-current',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).then(x=>x.json());if(!out.ok)throw new Error(out.error||'ส่งไม่สำเร็จ');return out;}
+window.addEventListener('message',async e=>{if(!e.data||!String(e.data.type||'').startsWith('PLA2_PUSH_'))return;let result;try{if(e.data.type==='PLA2_PUSH_STATUS')result=await status();if(e.data.type==='PLA2_PUSH_ENABLE')result=await enable();if(e.data.type==='PLA2_PUSH_DISABLE')result=await disable();if(e.data.type==='PLA2_PUSH_TEST')result=await test();e.source.postMessage({type:'PLA2_PUSH_RESULT',requestId:e.data.requestId,ok:true,result},'*');}catch(err){e.source.postMessage({type:'PLA2_PUSH_RESULT',requestId:e.data.requestId,ok:false,error:err.message||String(err)},'*');}});
+if('serviceWorker'in navigator)reg().catch(()=>{});
+</script></body></html>
