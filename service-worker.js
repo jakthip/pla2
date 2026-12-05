@@ -1,21 +1,49 @@
-const CACHE = "pla2-notify-v2";
+const CACHE_VERSION = "pla2-notification-v4";
+
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+
 self.addEventListener("push", event => {
-  let data = { body: "มีการแจ้งเตือนใหม่", url: "./", tag: "chalek" };
-  try { if (event.data) data = { ...data, ...event.data.json() }; } catch (_) {}
-  const eventText = String(data.body || data.title || "มีการแจ้งเตือนใหม่");
-  event.waitUntil(self.registration.showNotification(eventText, {
-    icon: "apple-touch-icon.png", badge: "favicon-48.png",
-    tag: data.tag || "chalek", renotify: true,
-    data: { url: data.url || "./" }
-  }));
+  let payload = {
+    title: "ชายเล็กปลาทูนึ่ง",
+    body: "มีการแจ้งเตือนใหม่",
+    url: "./",
+    tag: "chalek-notification"
+  };
+
+  try {
+    if (event.data) payload = { ...payload, ...event.data.json() };
+  } catch (error) {
+    console.error("Invalid push payload", error);
+  }
+
+  const shopTitle = "ชายเล็กปลาทูนึ่ง";
+  const eventText = String(payload.body || "มีการแจ้งเตือนใหม่").trim();
+
+  event.waitUntil(
+    self.registration.showNotification(shopTitle, {
+      body: eventText,
+      icon: "apple-touch-icon.png",
+      badge: "favicon-48.png",
+      tag: String(payload.tag || "chalek-notification"),
+      renotify: true,
+      data: { url: String(payload.url || "./") }
+    })
+  );
 });
+
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || "./", self.location.href).href;
-  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    for (const client of list) { if ("focus" in client) { client.navigate(url); return client.focus(); } }
-    return clients.openWindow(url);
-  }));
+  const targetUrl = new URL(event.notification.data?.url || "./", self.location.href).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientsList => {
+      for (const client of clientsList) {
+        if ("focus" in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(targetUrl);
+    })
+  );
 });
