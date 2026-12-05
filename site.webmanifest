@@ -1,11 +1,13 @@
 {
-  "name": "ชายเล็กปลาทูนึ่ง",
-  "short_name": "ชายเล็ก",
+  "name": "ระบบแจ้งเตือน",
+  "short_name": "ชายเล็กปลาทูนึ่ง",
+  "description": "ระบบบริหารและแจ้งเตือนของชายเล็กปลาทูนึ่ง",
+  "lang": "th",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef2ee",
-  "theme_color": "#2d6a4f",
+  "theme_color": "#174d3a",
   "icons": [
     {
       "src": "apple-touch-icon.png",
